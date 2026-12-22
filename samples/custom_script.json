@@ -1,0 +1,43 @@
+{
+  "title": "Mastering Binary Search",
+  "description": "Learn how binary search operates in O(log n) logarithmic time by halving search space.",
+  "language": "python",
+  "full_code": "def binary_search(arr, target):\n    left = 0\n    right = len(arr) - 1\n\n    while left <= right:\n        mid = (left + right) // 2\n        guess = arr[mid]\n\n        if guess == target:\n            return mid\n        elif guess < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n\n    return -1",
+  "segments": [
+    {
+      "id": "seg_intro",
+      "title": "Introduction to Binary Search",
+      "narration": "Welcome to this lesson on binary search. Binary search is an efficient algorithm to find items in a sorted list.",
+      "highlight_lines": null,
+      "slide_type": "title"
+    },
+    {
+      "id": "seg_signature",
+      "title": "Pointers Initialization",
+      "narration": "We start with two pointers, left and right, defining the boundaries of our search window.",
+      "highlight_lines": "1-3",
+      "slide_type": "code"
+    },
+    {
+      "id": "seg_midpoint",
+      "title": "Finding the Midpoint",
+      "narration": "Inside our loop, we calculate the middle index and retrieve the element at that position.",
+      "highlight_lines": "5-7",
+      "slide_type": "code"
+    },
+    {
+      "id": "seg_comparison",
+      "title": "Narrowing the Range",
+      "narration": "If the guess matches our target, we return the index. Otherwise, we discard the half that cannot contain the target.",
+      "highlight_lines": "9-14",
+      "slide_type": "code"
+    },
+    {
+      "id": "seg_summary",
+      "title": "Algorithm Recap",
+      "narration": "In summary, by cutting the search space in half at each step, binary search achieves logarithmic time complexity.",
+      "highlight_lines": null,
+      "slide_type": "summary"
+    }
+  ]
+}

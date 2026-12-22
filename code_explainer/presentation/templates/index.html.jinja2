@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ script.title }}</title>
+    
+    <!-- Reveal.js & Highlighting Stylesheets -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css" id="theme">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    
+    <!-- Custom Modern Colorful Theme Styles -->
+    <style>
+{{ styles_css | safe }}
+    </style>
+</head>
+<body>
+    <div class="background-gradient"></div>
+    <div class="reveal">
+        <div class="slides">
+            {% for segment in script.segments %}
+            {% if segment.slide_type == 'title' %}
+            <!-- Slide {{ loop.index0 }}: Title -->
+            <section data-transition="{{ config.transition }}">
+                <div class="title-container">
+                    <div class="badge-pill">
+                        <span class="badge-icon">✨</span>
+                        <span class="badge-text">Interactive Code Execution Walkthrough</span>
+                    </div>
+                    <h1 class="gradient-title">{{ script.title }}</h1>
+                    {% if script.description %}
+                    <p class="subtitle">{{ script.description }}</p>
+                    {% endif %}
+
+                    <!-- Flow Roadmap Preview -->
+                    <div class="roadmap-preview">
+                        {% for step in (roadmap_steps or ["Entry Point", "Parameters & State", "Execution Logic", "Return Value"]) %}
+                        <div class="roadmap-step">
+                            <span class="roadmap-badge">{{ loop.index }}</span>
+                            <span class="roadmap-label">{{ step }}</span>
+                        </div>
+                        {% if not loop.last %}
+                        <span class="roadmap-connector">➔</span>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="meta-tags">
+                        <div class="meta-tag tag-lang">
+                            <span class="tag-icon">⚡</span>
+                            <strong>{{ script.language | capitalize }}</strong>
+                        </div>
+                        <div class="meta-tag tag-file">
+                            <span class="tag-icon">📁</span>
+                            <span>{{ file_name }}</span>
+                        </div>
+                        <div class="meta-tag tag-steps">
+                            <span class="tag-icon">🎬</span>
+                            <span>{{ script.segments | length }} Interactive Steps</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {% elif segment.slide_type == 'objective' %}
+            <!-- Slide {{ loop.index0 }}: Script Objective & Problem Scope -->
+            <section data-transition="{{ config.transition }}">
+                <div class="objective-container">
+                    <div class="flow-hud">
+                        <div class="flow-pill-primary">
+                            <span class="flow-pulse"></span>
+                            <span class="flow-label">PROGRAM ARCHITECTURE:</span>
+                            <span class="flow-route">{{ (segment.execution_flow or "Objective & Problem Scope") | replace("->", " ➔ ") }}</span>
+                        </div>
+                        <div class="flow-pill-group">
+                            <div class="scope-pill">
+                                <span class="scope-icon">🎯</span>
+                                <span class="scope-label">Stage:</span>
+                                <span class="scope-val">Objective</span>
+                            </div>
+                            <span class="step-indicator">Step {{ loop.index }} of {{ script.segments | length }}</span>
+                        </div>
+                    </div>
+
+                    <div class="objective-card">
+                        <div class="badge-pill">
+                            <span class="badge-icon">🎯</span>
+                            <span class="badge-text">Mission & Problem Scope</span>
+                        </div>
+                        <h2 class="objective-title">{{ segment.title }}</h2>
+                        <p class="objective-lead">{{ segment.narration }}</p>
+
+                        {% if segment.key_points %}
+                        <div class="objective-grid">
+                            {% for point in segment.key_points %}
+                            <div class="objective-item">
+                                <span class="objective-bullet">✦</span>
+                                <span class="objective-text">{{ point }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            {% elif segment.slide_type == 'diagram' %}
+            <!-- Slide {{ loop.index0 }}: Mermaid Flow & Architecture Diagram -->
+            <section data-transition="{{ config.transition }}">
+                <div class="diagram-container">
+                    <div class="flow-hud">
+                        <div class="flow-pill-primary">
+                            <span class="flow-pulse"></span>
+                            <span class="flow-label">EXECUTION FLOW DIAGRAM:</span>
+                            <span class="flow-route">{{ (segment.execution_flow or "Function Interconnection & Data Flow") | replace("->", " ➔ ") }}</span>
+                        </div>
+                        <div class="flow-pill-group">
+                            <div class="scope-pill">
+                                <span class="scope-icon">📊</span>
+                                <span class="scope-label">Format:</span>
+                                <span class="scope-val">Mermaid</span>
+                            </div>
+                            <span class="step-indicator">Step {{ loop.index }} of {{ script.segments | length }}</span>
+                        </div>
+                    </div>
+
+                    <div class="diagram-card">
+                        <div class="diagram-header">
+                            <div class="window-controls">
+                                <span class="dot dot-red"></span>
+                                <span class="dot dot-yellow"></span>
+                                <span class="dot dot-green"></span>
+                            </div>
+                            <div class="window-tab">
+                                <span class="tab-icon">📊</span>
+                                <span class="window-filename">Runtime Architecture & Call Graph</span>
+                            </div>
+                            <span class="window-lang-badge">Mermaid</span>
+                        </div>
+                        <div class="diagram-canvas">
+                            <div class="mermaid">{{ segment.diagram_code }}</div>
+                        </div>
+                    </div>
+
+                    <div class="narration-callout">
+                        <div class="callout-icon">🗺️</div>
+                        <div class="callout-body">
+                            <div class="callout-text">{{ segment.narration }}</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {% elif segment.slide_type == 'code' %}
+            <!-- Slide {{ loop.index0 }}: Code Highlight with Execution Flow HUD -->
+            <section data-transition="{{ config.transition }}">
+                <div class="code-slide-container">
+                    <!-- Interactive Execution Flow HUD Bar -->
+                    <div class="flow-hud">
+                        <div class="flow-pill-primary">
+                            <span class="flow-pulse"></span>
+                            <span class="flow-label">EXECUTION FLOW:</span>
+                            <span class="flow-route">{{ (segment.execution_flow or "Sequential Execution") | replace("->", " ➔ ") }}</span>
+                        </div>
+                        <div class="flow-pill-group">
+                            {% if segment.active_scope %}
+                            <div class="scope-pill">
+                                <span class="scope-icon">⚡</span>
+                                <span class="scope-label">Scope:</span>
+                                <span class="scope-val">{{ segment.active_scope }}()</span>
+                            </div>
+                            {% endif %}
+                            {% if segment.flow_step %}
+                            <div class="step-pill">
+                                <span class="step-tag">{{ segment.flow_step }}</span>
+                            </div>
+                            {% endif %}
+                            <span class="step-indicator">Step {{ loop.index }} of {{ script.segments | length }}</span>
+                        </div>
+                    </div>
+
+                    <div class="slide-header">
+                        <h2 class="segment-title">{{ segment.title }}</h2>
+                    </div>
+
+                    <div class="code-window">
+                        <div class="window-header">
+                            <div class="window-controls">
+                                <span class="dot dot-red"></span>
+                                <span class="dot dot-yellow"></span>
+                                <span class="dot dot-green"></span>
+                            </div>
+                            <div class="window-tab">
+                                <span class="tab-icon">📄</span>
+                                <span class="window-filename">{{ file_name }}</span>
+                                {% if segment.active_scope and segment.active_scope != '__main__' and segment.active_scope != 'global' and segment.active_scope != 'Overview' and segment.active_scope != 'Complete' %}
+                                <span class="tab-scope-badge">⚡ {{ segment.active_scope }}()</span>
+                                {% endif %}
+                            </div>
+                            <span class="window-lang-badge">{{ script.language }}</span>
+                        </div>
+                        <div class="code-content">
+                            <pre><code class="language-{{ script.language }}" {% if segment.highlight_lines %}data-line-numbers="{{ segment.highlight_lines }}"{% endif %}>{{ (segment.code_override or script.full_code) | e }}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="narration-callout">
+                        <div class="callout-icon">
+                            {% if segment.flow_step == 'Function Call' or segment.flow_step == 'Helper Call' %}⚡
+                            {% elif segment.flow_step == 'Loop Iteration' or segment.flow_step == 'Loop Evaluation' %}🔄
+                            {% elif segment.flow_step == 'Return Value' or segment.flow_step == 'Return Hand-off' %}🎯
+                            {% elif segment.flow_step == 'Entry Point' %}🚀
+                            {% else %}💡{% endif %}
+                        </div>
+                        <div class="callout-body">
+                            {% if segment.execution_flow %}
+                            <div class="execution-flow-route">
+                                <span class="flow-route-label">TRACE</span>
+                                <span class="flow-route-path">{{ segment.execution_flow | replace("->", " ➔ ") }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="callout-text">{{ segment.narration }}</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {% elif segment.slide_type == 'summary' %}
+            <!-- Slide {{ loop.index0 }}: Summary & Execution Lifecycle Recap -->
+            <section data-transition="{{ config.transition }}">
+                <div class="summary-container">
+                    <div class="summary-card">
+                        <div class="badge-pill badge-success">
+                            <span class="badge-icon">🎉</span>
+                            <span class="badge-text">Execution Walkthrough Complete</span>
+                        </div>
+                        <h2 class="gradient-title">Execution Lifecycle Recap</h2>
+                        <p class="summary-lead">{{ segment.narration }}</p>
+                        <div class="summary-grid">
+                            {% if is_comparison %}
+                            <div class="summary-box box-flow">
+                                <div class="box-icon">🤖</div>
+                                <div class="box-content">
+                                    <h3>Plain LLM Paradigm</h3>
+                                    <p>Static parametric memory (text in ➔ text out); cannot query external state or guarantee exact math.</p>
+                                </div>
+                            </div>
+                            <div class="summary-box box-logic">
+                                <div class="box-icon">⚡</div>
+                                <div class="box-content">
+                                    <h3>Autonomous Agent Paradigm</h3>
+                                    <p>LLM + reasoning loop + specialized tools (think ➔ act ➔ observe ➔ answer) to compute real-time facts.</p>
+                                </div>
+                            </div>
+                            <div class="summary-box box-mastery">
+                                <div class="box-icon">🎯</div>
+                                <div class="box-content">
+                                    <h3>Ground Truth Verification</h3>
+                                    <p>Empirical comparison against deterministic Python computation validates the autonomous advantage.</p>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="summary-box box-flow">
+                                <div class="box-icon">⚡</div>
+                                <div class="box-content">
+                                    <h3>Execution & Interconnection</h3>
+                                    <p>Traced caller invocation, argument binding, function jumping, and return hand-offs.</p>
+                                </div>
+                            </div>
+                            <div class="summary-box box-logic">
+                                <div class="box-icon">🔄</div>
+                                <div class="box-content">
+                                    <h3>State & Dynamic Branching</h3>
+                                    <p>Observed loop condition checks, pointer adjustments, and runtime decisions.</p>
+                                </div>
+                            </div>
+                            <div class="summary-box box-mastery">
+                                <div class="box-icon">🚀</div>
+                                <div class="box-content">
+                                    <h3>Complete Mental Model</h3>
+                                    <p>Clear understanding of how individual instructions orchestrate into working software.</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Reveal.js Core & Plugins -->
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+    <!-- Player Timeline Controller -->
+    <script>
+{{ player_js | safe }}
+    </script>
+
+    <script>
+        if (window.mermaid) {
+            mermaid.initialize({
+                startOnLoad: false,
+                theme: 'dark',
+                securityLevel: 'loose',
+                flowchart: {
+                    useMaxWidth: true,
+                    htmlLabels: false,
+                    curve: 'basis'
+                },
+                fontSize: 16,
+                fontFamily: 'Inter, system-ui, sans-serif',
+                themeVariables: {
+                    darkMode: true,
+                    background: '#090d16',
+                    primaryColor: '#1e293b',
+                    primaryTextColor: '#f8fafc',
+                    primaryBorderColor: '#6366f1',
+                    lineColor: '#38bdf8',
+                    secondaryColor: '#0f172a',
+                    tertiaryColor: '#1e1b4b',
+                    mainBkg: '#0f172a',
+                    nodeBorder: '#6366f1',
+                    clusterBkg: 'rgba(15, 23, 42, 0.65)',
+                    clusterBorder: 'rgba(99, 102, 241, 0.4)',
+                    titleColor: '#f8fafc',
+                    edgeLabelBackground: '#090d16'
+                }
+            });
+        }
+
+        Reveal.initialize({
+            controls: false,
+            progress: true,
+            history: false,
+            center: true,
+            hash: false,
+            width: {{ config.width }},
+            height: {{ config.height }},
+            margin: 0.04,
+            transition: "{{ config.transition }}",
+            plugins: [ RevealHighlight ],
+            highlight: {
+                highlightOnLoad: true
+            }
+        }).then(() => {
+            if (window.mermaid) {
+                try {
+                    mermaid.run().catch(() => {}).finally(() => {
+                        window.__revealReady = true;
+                    });
+                } catch (e) {
+                    window.__revealReady = true;
+                }
+            } else {
+                window.__revealReady = true;
+            }
+            console.log("[Reveal] Initialized and ready");
+        }).catch((err) => {
+            console.error("[Reveal] Initialization error:", err);
+            window.__revealReady = true;
+        });
+    </script>
+</body>
+</html>
+

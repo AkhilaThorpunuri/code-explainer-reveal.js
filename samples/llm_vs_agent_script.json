@@ -1,0 +1,68 @@
+{
+  "title": "LLM vs AI Agent: Understanding the Core Difference",
+  "description": "Learn why plain LLMs struggle with dynamic facts and how agents solve problems using reasoning loops and tools.",
+  "language": "python",
+  "full_code": "# 1.1 LLM vs Agent\nimport os, re, sys\nfrom datetime import date\nfrom pathlib import Path\nfrom crewai import LLM, Agent, Crew, Task\nfrom crewai.tools import tool\n\n# --- LLM Setup ---\nQUESTION = \"What is 17.5% of 2,348.60, and how many days are left from today until 2027-03-15?\"\n\n# Part 1: Plain LLM (Direct answer without external tools)\nprint(\"===== 1. PLAIN LLM =====\")\nprint(llm.call(QUESTION + \" Answer in two short sentences.\"))\n\n# Part 2: AI Agent with Tools\n@tool(\"Calculator\")\ndef calculator(expression: str) -> str:\n    \"\"\"Evaluate arithmetic expression.\"\"\"\n    return str(round(eval(expression), 4))\n\n@tool(\"Today's date\")\ndef todays_date() -> str:\n    \"\"\"Return today's date.\"\"\"\n    return date.today().isoformat()\n\nassistant = Agent(\n    role=\"Careful Assistant\",\n    goal=\"Answer questions exactly, using tools for dates and maths\",\n    tools=[calculator, todays_date],\n    llm=llm\n)\ntask = Task(description=QUESTION, agent=assistant)\nresult = Crew(agents=[assistant], tasks=[task]).kickoff()\n\n# Part 3: Key Takeaways\n# LLM: text in -> text out. Cannot verify live facts.\n# Agent: LLM + Tools + Reasoning loop (Think -> Act -> Observe).",
+  "segments": [
+    {
+      "id": "seg_0",
+      "title": "LLMs vs Agents: The Big Picture",
+      "narration": "Welcome! In this lesson, we explore a fundamental question in modern AI: what is the actual difference between a plain language model and an autonomous AI agent?",
+      "highlight_lines": null,
+      "slide_type": "title",
+      "execution_flow": "AI Architecture Overview",
+      "active_scope": "Overview",
+      "flow_step": "Overview"
+    },
+    {
+      "id": "seg_1",
+      "title": "The Problem Statement",
+      "narration": "We pose a question that requires two things a standard language model cannot inherently know: real-time calendar dates, and exact floating-point arithmetic without hallucination.",
+      "highlight_lines": "9",
+      "slide_type": "code",
+      "execution_flow": "Setup -> Define QUESTION Constant",
+      "active_scope": "global",
+      "flow_step": "State Setup"
+    },
+    {
+      "id": "seg_2",
+      "title": "Part 1: The Plain LLM",
+      "narration": "In part one, we ask the standalone LLM directly. A plain language model is a text-in, text-out neural network. It has no access to live calendar clocks and must guess the calculations in its head, often resulting in subtle errors.",
+      "highlight_lines": "11-13",
+      "slide_type": "code",
+      "execution_flow": "Direct Execution -> llm.call(QUESTION)",
+      "active_scope": "llm",
+      "flow_step": "Direct LLM"
+    },
+    {
+      "id": "seg_3",
+      "title": "Part 2: Giving the Model Tools",
+      "narration": "In part two, we equip the model with external tools. We define a calculator tool for deterministic arithmetic, and a calendar tool to fetch today's actual date from the operating system.",
+      "highlight_lines": "15-24",
+      "slide_type": "code",
+      "execution_flow": "Tool Registration -> calculator() + todays_date()",
+      "active_scope": "tools",
+      "flow_step": "Tool Declaration"
+    },
+    {
+      "id": "seg_4",
+      "title": "Creating the Autonomous Agent",
+      "narration": "Now we instantiate a CrewAI Agent. Unlike a raw LLM, this agent has a goal, a backstory, and crucially, an active reasoning loop. It decides which tools to call, observes the output, and iterates before formulating its answer.",
+      "highlight_lines": "26-34",
+      "slide_type": "code",
+      "execution_flow": "Agent Reasoning Loop -> Crew(agent, task).kickoff()",
+      "active_scope": "CrewAI",
+      "flow_step": "Agent Loop"
+    },
+    {
+      "id": "seg_5",
+      "title": "Summary & Key Takeaways",
+      "narration": "To recap: an LLM is a reasoning engine, while an Agent is an LLM equipped with tools and an iterative loop: Think, Act, Observe, and Answer. That is what transforms passive AI into an active problem solver.",
+      "highlight_lines": null,
+      "slide_type": "summary",
+      "execution_flow": "Execution Lifecycle Complete",
+      "active_scope": "Complete",
+      "flow_step": "Summary"
+    }
+  ]
+}

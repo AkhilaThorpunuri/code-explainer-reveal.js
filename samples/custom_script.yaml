@@ -1,0 +1,43 @@
+title: "Understanding Fibonacci Sequence"
+description: "A quick visual guide to dynamic programming with Fibonacci numbers."
+language: "javascript"
+full_code: |
+  function fibonacci(n) {
+      if (n <= 0) return 0;
+      if (n === 1) return 1;
+
+      let prev = 0;
+      let curr = 1;
+
+      for (let i = 2; i <= n; i++) {
+          const next = prev + curr;
+          prev = curr;
+          curr = next;
+      }
+
+      return curr;
+  }
+segments:
+  - id: "seg_intro"
+    title: "Introduction"
+    narration: "Today we will see how to compute Fibonacci numbers in linear time."
+    highlight_lines: null
+    slide_type: "title"
+
+  - id: "seg_base_cases"
+    title: "Base Cases"
+    narration: "We handle the base cases for n equals zero or one immediately."
+    highlight_lines: "2-3"
+    slide_type: "code"
+
+  - id: "seg_loop"
+    title: "Iterative Accumulation"
+    narration: "Instead of expensive recursion, we keep track of the two preceding values in a loop."
+    highlight_lines: "5-12"
+    slide_type: "code"
+
+  - id: "seg_summary"
+    title: "Wrap Up"
+    narration: "This dynamic approach avoids duplicate computation and runs in linear time."
+    highlight_lines: null
+    slide_type: "summary"
